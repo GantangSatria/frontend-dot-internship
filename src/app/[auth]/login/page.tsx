@@ -25,7 +25,7 @@ export default function LoginPage() {
       return
     }
     login(username)
-    router.push("/quiz")
+    router.push("/")
   }
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -59,7 +59,7 @@ export default function LoginPage() {
           />
 
           <Button onClick={handleLogin} variant="primary" size="lg" className="w-full">
-            Continue to Quiz
+            Login
             <ArrowRight className="w-4 h-4" />
           </Button>
 
