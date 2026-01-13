@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState } from "react"
+import { createContext, useContext, useState, useEffect } from "react"
 import { fetchQuestions } from "@/services/quizApi"
 import { shuffleArray } from "@/utils/shuffle"
 import { QuizState } from "@/types/quiz-state"
@@ -64,6 +64,30 @@ export function QuizProvider({ children }: { children: React.ReactNode }) {
       }
     })
   }
+
+  useEffect(() => {
+    if (state.status !== "IN_PROGRESS") return
+
+    const timer = setInterval(() => {
+        setState((prev) => {
+        if (prev.timeLeft <= 1) {
+            return {
+            ...prev,
+            timeLeft: 0,
+            status: "FINISHED",
+            }
+        }
+
+        return {
+            ...prev,
+            timeLeft: prev.timeLeft - 1,
+        }
+        })
+    }, 1000)
+
+    return () => clearInterval(timer)
+    }, [state.status])
+
 
   const finishQuiz = () => {
     setState((prev) => ({ ...prev, status: "FINISHED" }))
