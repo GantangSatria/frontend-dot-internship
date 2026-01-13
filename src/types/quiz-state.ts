@@ -1,7 +1,7 @@
-import { Question } from "./quiz"
+import { QuizQuestion } from "./quiz"
 
 export interface QuizState {
-  questions: Question[]
+  questions: QuizQuestion[]
   currentIndex: number
   answers: (string | null)[]
   timeLeft: number

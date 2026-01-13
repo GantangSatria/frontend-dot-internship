@@ -9,8 +9,9 @@ import {
 import { useRouter } from "next/navigation"
 import { fetchQuestions } from "@/services/quizApi"
 import { QuizState } from "@/types/quiz-state"
+import { shuffleArray } from "@/utils/shuffle"
 
-const QUIZ_DURATION = 60 * 5 // 5 menit
+const QUIZ_DURATION = 60 * 1
 
 interface QuizContextValue {
   state: QuizState
@@ -36,40 +37,51 @@ export const QuizProvider = ({
     finished: false,
   })
 
-  // INIT QUIZ
   useEffect(() => {
     initQuiz()
   }, [])
 
-  // TIMER
-  useEffect(() => {
+    useEffect(() => {
     if (state.finished || state.questions.length === 0) return
 
     const timer = setInterval(() => {
-      setState((prev) => {
+        setState((prev) => {
         if (prev.timeLeft <= 1) {
-          clearInterval(timer)
-          finishQuiz()
-          return { ...prev, timeLeft: 0, finished: true }
+            return { ...prev, timeLeft: 0, finished: true }
         }
         return { ...prev, timeLeft: prev.timeLeft - 1 }
-      })
+        })
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [state.finished, state.questions.length])
+    }, [state.finished, state.questions.length])
 
-  const initQuiz = async () => {
+    useEffect(() => {
+        if (state.finished) {
+            router.push("/result")
+        }
+    }, [state.finished, router])
+
+
+    const initQuiz = async () => {
     const questions = await fetchQuestions()
 
+    const prepared = questions.map((q) => ({
+        ...q,
+        options: shuffleArray([
+        q.correct_answer,
+        ...q.incorrect_answers,
+        ]),
+    }))
+
     setState({
-      questions,
-      currentIndex: 0,
-      answers: Array(questions.length).fill(null),
-      timeLeft: QUIZ_DURATION,
-      finished: false,
+        questions: prepared,
+        currentIndex: 0,
+        answers: Array(prepared.length).fill(null),
+        timeLeft: QUIZ_DURATION,
+        finished: false,
     })
-  }
+    }
 
   const answerQuestion = (answer: string) => {
     setState((prev) => {
@@ -79,9 +91,9 @@ export const QuizProvider = ({
       const nextIndex = prev.currentIndex + 1
       const isFinished = nextIndex >= prev.questions.length
 
-      if (isFinished) {
-        router.push("/result")
-      }
+    //   if (isFinished) {
+    //     router.push("/result")
+    //   }
 
       return {
         ...prev,
@@ -94,7 +106,6 @@ export const QuizProvider = ({
 
   const finishQuiz = () => {
     setState((prev) => ({ ...prev, finished: true }))
-    router.push("/result")
   }
 
   const resetQuiz = async () => {
