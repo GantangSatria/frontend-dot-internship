@@ -70,7 +70,7 @@ export default function LoginPage() {
 
         <Card className="mt-8 bg-secondary/50">
           <p className="text-sm text-gray-500 text-center">
-            Quiz app for pt DOT indonesia internship
+            Quiz app for DOT indonesia internship
           </p>
         </Card>
       </div>

@@ -1,19 +1,18 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import { useAuth } from "@/context/authContext"
-import { BarChart3, Clock, Brain, Trophy } from "lucide-react"
+import { Header } from "@/components/header"
+import { HeroSection } from "@/components/hero-section"
+import { FeaturesSection } from "@/components/features-section"
+import { Footer } from "@/components/footer"
 
 export default function HomePage() {
-  const router = useRouter()
-
-  const handleGetStarted = () => {
-    router.push("/auth/login")
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      
+      <Header />
+      <HeroSection />
+      <FeaturesSection />
+      <Footer />
     </div>
   )
 }
