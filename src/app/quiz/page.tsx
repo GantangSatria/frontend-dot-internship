@@ -4,50 +4,41 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/context/authContext"
 import { useQuiz } from "@/hooks/useQuiz"
+import { QuizHeader } from "@/components/quiz/quizheader"
+import { QuestionCard } from "@/components/quiz/questionCard"
 
 export default function QuizPage() {
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const { state, answerQuestion } = useQuiz()
 
   useEffect(() => {
-    if (!user) {
-      router.replace("/auth/login")
-    }
+    if (!user) router.replace("/auth/login")
   }, [user, router])
 
   if (!user) return null
-
-  if (state.questions.length === 0) {
-    return <p>Loading quiz...</p>
-  }
-
+  if (state.questions.length === 0) return <p>Loading quiz...</p>
   if (state.finished) return null
 
   const question = state.questions[state.currentIndex]
-
   if (!question) return null
 
   return (
-    <div>
-      <h3>
-        Soal {state.currentIndex + 1} / {state.questions.length}
-      </h3>
+    <div className="min-h-screen bg-gray-50">
+      <QuizHeader
+        index={state.currentIndex}
+        total={state.questions.length}
+        timeLeft={state.timeLeft}
+        onLogout={logout}
+      />
 
-      <p dangerouslySetInnerHTML={{ __html: question.question }} />
-
-      <div>
-        {question.options.map((opt) => (
-          <button
-            key={opt}
-            onClick={() => answerQuestion(opt)}
-          >
-            <span dangerouslySetInnerHTML={{ __html: opt }} />
-          </button>
-        ))}
-      </div>
-
-      <p>⏱ Sisa waktu: {state.timeLeft} detik</p>
+      <main className="max-w-4xl mx-auto px-6 py-8">
+        <QuestionCard
+          question={question.question}
+          options={question.options}
+          onAnswer={answerQuestion}
+        />
+      </main>
     </div>
   )
 }
