@@ -1,11 +1,23 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Brain } from "lucide-react"
+import { Brain, LogOut } from "lucide-react"
 import { Button } from "./common/button"
 
 export function Header() {
   const router = useRouter()
+  const [hasUser, setHasUser] = useState(false)
+
+  useEffect(() => {
+    const user = localStorage.getItem("user")
+    setHasUser(!!user)
+  }, [])
+
+  const handleLogout = () => {
+    localStorage.removeItem("user")
+    router.push("/")
+  }
 
   return (
     <header className="border-b border-[#E5E7EB] sticky top-0 bg-white/90 backdrop-blur z-50">
@@ -19,12 +31,22 @@ export function Header() {
           </h1>
         </div>
 
-        <Button
-          onClick={() => router.push("/auth/login")}
-          className="bg-[#6366F1] hover:bg-[#4F46E5] text-white"
-        >
-          Get Started
-        </Button>
+        {hasUser ? (
+          <Button
+            onClick={handleLogout}
+            className="bg-red-500 hover:bg-red-600 text-white gap-2"
+          >
+            <LogOut className="w-4 h-4" />
+            Logout
+          </Button>
+        ) : (
+          <Button
+            onClick={() => router.push("/auth/login")}
+            className="bg-[#6366F1] hover:bg-[#4F46E5] text-white"
+          >
+            Get Started
+          </Button>
+        )}
       </div>
     </header>
   )

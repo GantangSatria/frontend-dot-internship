@@ -63,10 +63,10 @@ export default function ResultPage() {
       <div className="w-full max-w-2xl">
         <div className="mb-8 text-center">
           <h1 className="text-4xl font-bold mb-2">
-            Hasil Kuis
+            Quiz Results
           </h1>
           <p className="text-gray-500 text-lg">
-            Quiz selesai! Berikut performa Anda
+            Quiz completed! Here's your performance
           </p>
         </div>
 
@@ -80,8 +80,7 @@ export default function ResultPage() {
                 {performance.text}
               </p>
               <p className="text-gray-600">
-                Anda menjawab {correct} dari {total} soal
-                dengan benar
+                You answered {correct} out of {total} questions correctly
               </p>
             </div>
           </CardContent>
@@ -89,41 +88,40 @@ export default function ResultPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatBox
-            label="Total Soal"
+            label="Total Questions"
             value={total}
             icon="📋"
           />
           <StatBox
-            label="Dijawab"
+            label="Answered"
             value={answered}
             icon={<CheckCircle className="w-6 h-6" />}
             variant="success"
           />
           <StatBox
-            label="Benar"
+            label="Correct"
             value={correct}
             icon={<CheckCircle className="w-6 h-6" />}
             variant="success"
           />
           <StatBox
-            label="Salah"
+            label="Incorrect"
             value={incorrect}
             icon={<XCircle className="w-6 h-6" />}
             variant="danger"
           />
         </div>
 
-        {/* Skipped */}
         {skipped > 0 && (
           <Card className="mb-8 bg-yellow-50 border-yellow-200">
             <CardContent className="flex items-center gap-3 py-4">
               <HelpCircle className="w-6 h-6 text-yellow-600" />
               <div>
                 <p className="font-semibold text-yellow-600">
-                  {skipped} soal tidak dijawab
+                  {skipped} questions skipped
                 </p>
                 <p className="text-sm text-yellow-600/70">
-                  Soal yang tidak dijawab tidak dihitung
+                  Skipped questions are not counted
                 </p>
               </div>
             </CardContent>
@@ -132,17 +130,17 @@ export default function ResultPage() {
 
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Rincian Hasil</CardTitle>
+            <CardTitle>Results Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <ResultRow
               icon={<CheckCircle className="text-green-600" />}
-              label="Jawaban Benar"
+              label="Correct Answer"
               value={correct}
             />
             <ResultRow
               icon={<XCircle className="text-red-600" />}
-              label="Jawaban Salah"
+              label="Incorrect Answer"
               value={incorrect}
             />
             {skipped > 0 && (
@@ -150,7 +148,7 @@ export default function ResultPage() {
                 icon={
                   <HelpCircle className="text-yellow-600" />
                 }
-                label="Tidak Dijawab"
+                label="Not Answered"
                 value={skipped}
               />
             )}
@@ -166,7 +164,7 @@ export default function ResultPage() {
               className="flex-1 gap-2"
             >
               <RotateCcw className="w-5 h-5" />
-              Ulangi Quiz
+              Restart Quiz
             </Button>
             <Button
               onClick={handleHome}
@@ -175,7 +173,7 @@ export default function ResultPage() {
               className="flex-1 gap-2"
             >
               <Home className="w-5 h-5" />
-              Beranda
+              Home
             </Button>
           </CardFooter>
         </Card>
