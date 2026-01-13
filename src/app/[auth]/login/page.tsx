@@ -5,9 +5,9 @@ import { useState } from "react"
 import { useAuth } from "@/context/authContext"
 import { useRouter } from "next/navigation"
 import { Brain, ArrowRight } from "lucide-react"
-import { Button } from "@/components/auth/button"
+import { Button } from "@/components/common/button"
 import { Input } from "@/components/auth/input"
-import { Card } from "@/components/auth/card"
+import { Card } from "@/components/common/card"
 
 export default function LoginPage() {
   const [username, setUsername] = useState("")
