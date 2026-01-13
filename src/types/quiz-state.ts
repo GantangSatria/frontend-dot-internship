@@ -5,5 +5,5 @@ export interface QuizState {
   currentIndex: number
   answers: (string | null)[]
   timeLeft: number
-  finished: boolean
+  status: "IDLE" | "IN_PROGRESS" | "FINISHED"
 }

@@ -1,126 +1,81 @@
 "use client"
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react"
-import { useRouter } from "next/navigation"
+import { createContext, useContext, useState } from "react"
 import { fetchQuestions } from "@/services/quizApi"
-import { QuizState } from "@/types/quiz-state"
 import { shuffleArray } from "@/utils/shuffle"
+import { QuizState } from "@/types/quiz-state"
 
-const QUIZ_DURATION = 60 * 1
+const QUIZ_DURATION = 60
 
 interface QuizContextValue {
   state: QuizState
+  startQuiz: () => Promise<void>
   answerQuestion: (answer: string) => void
   finishQuiz: () => void
-  resetQuiz: () => Promise<void>
+  resetQuiz: () => void
 }
 
 export const QuizContext = createContext<QuizContextValue | null>(null)
 
-export const QuizProvider = ({
-  children,
-}: {
-  children: React.ReactNode
-}) => {
-  const router = useRouter()
+const initialState: QuizState = {
+  questions: [],
+  currentIndex: 0,
+  answers: [],
+  timeLeft: QUIZ_DURATION,
+  status: "IDLE",
+}
 
-  const [state, setState] = useState<QuizState>({
-    questions: [],
-    currentIndex: 0,
-    answers: [],
-    timeLeft: QUIZ_DURATION,
-    finished: false,
-  })
+export function QuizProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<QuizState>(initialState)
 
-  useEffect(() => {
-    initQuiz()
-  }, [])
-
-    useEffect(() => {
-    if (state.finished || state.questions.length === 0) return
-
-    const timer = setInterval(() => {
-        setState((prev) => {
-        if (prev.timeLeft <= 1) {
-            return { ...prev, timeLeft: 0, finished: true }
-        }
-        return { ...prev, timeLeft: prev.timeLeft - 1 }
-        })
-    }, 1000)
-
-    return () => clearInterval(timer)
-    }, [state.finished, state.questions.length])
-
-    useEffect(() => {
-        if (state.finished) {
-            router.push("/result")
-        }
-    }, [state.finished, router])
-
-
-    const initQuiz = async () => {
+  const startQuiz = async () => {
     const questions = await fetchQuestions()
 
     const prepared = questions.map((q) => ({
-        ...q,
-        options: shuffleArray([
+      ...q,
+      options: shuffleArray([
         q.correct_answer,
         ...q.incorrect_answers,
-        ]),
+      ]),
     }))
 
     setState({
-        questions: prepared,
-        currentIndex: 0,
-        answers: Array(prepared.length).fill(null),
-        timeLeft: QUIZ_DURATION,
-        finished: false,
+      questions: prepared,
+      currentIndex: 0,
+      answers: Array(prepared.length).fill(null),
+      timeLeft: QUIZ_DURATION,
+      status: "IN_PROGRESS",
     })
-    }
+  }
 
   const answerQuestion = (answer: string) => {
     setState((prev) => {
-      const updatedAnswers = [...prev.answers]
-      updatedAnswers[prev.currentIndex] = answer
+      const answers = [...prev.answers]
+      answers[prev.currentIndex] = answer
 
       const nextIndex = prev.currentIndex + 1
-      const isFinished = nextIndex >= prev.questions.length
-
-    //   if (isFinished) {
-    //     router.push("/result")
-    //   }
+      const finished = nextIndex >= prev.questions.length
 
       return {
         ...prev,
-        answers: updatedAnswers,
+        answers,
         currentIndex: nextIndex,
-        finished: isFinished,
+        status: finished ? "FINISHED" : "IN_PROGRESS",
       }
     })
   }
 
   const finishQuiz = () => {
-    setState((prev) => ({ ...prev, finished: true }))
+    setState((prev) => ({ ...prev, status: "FINISHED" }))
   }
 
-  const resetQuiz = async () => {
-    await initQuiz()
-    router.push("/quiz")
+  const resetQuiz = () => {
+    setState(initialState)
   }
 
   return (
     <QuizContext.Provider
-      value={{
-        state,
-        answerQuestion,
-        finishQuiz,
-        resetQuiz,
-      }}
+      value={{ state, startQuiz, answerQuestion, finishQuiz, resetQuiz }}
     >
       {children}
     </QuizContext.Provider>
@@ -128,11 +83,7 @@ export const QuizProvider = ({
 }
 
 export const useQuizContext = () => {
-  const context = useContext(QuizContext)
-  if (!context) {
-    throw new Error(
-      "useQuizContext must be used within QuizProvider"
-    )
-  }
-  return context
+  const ctx = useContext(QuizContext)
+  if (!ctx) throw new Error("useQuizContext must be used inside QuizProvider")
+  return ctx
 }

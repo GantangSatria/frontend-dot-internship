@@ -10,15 +10,23 @@ import { QuestionCard } from "@/components/quiz/questionCard"
 export default function QuizPage() {
   const router = useRouter()
   const { user, logout } = useAuth()
-  const { state, answerQuestion } = useQuiz()
+  const { state, answerQuestion, startQuiz } = useQuiz()
 
   useEffect(() => {
     if (!user) router.replace("/auth/login")
-  }, [user, router])
+  }, [user])
 
-  if (!user) return null
-  if (state.questions.length === 0) return <p>Loading quiz...</p>
-  if (state.finished) return null
+  useEffect(() => {
+    if (state.status === "IDLE") {
+      startQuiz()
+    }
+
+    if (state.status === "FINISHED") {
+      router.replace("/result")
+    }
+  }, [state.status])
+
+  if (!user || state.status !== "IN_PROGRESS") return null
 
   const question = state.questions[state.currentIndex]
   if (!question) return null
@@ -42,3 +50,4 @@ export default function QuizPage() {
     </div>
   )
 }
+
