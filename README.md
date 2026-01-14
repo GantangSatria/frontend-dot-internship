@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🧠 Quiz Application
 
-## Getting Started
+A web-based quiz application built with **Next.js** and **TypeScript**, designed to demonstrate timed quizzes, client-side authentication, and clean state management using React Context.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## ✨ Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- ✅ Client-side authentication (username-based)
+- ✅ Quiz session management
+- ✅ Countdown timer
+- ✅ Automatic question navigation (no "Next" button)
+- ✅ Result summary with performance evaluation
+- ✅ Restart quiz & return to home
+- ✅ Responsive & modern UI
+- ✅ Component-based architecture
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🔐 Authentication
 
-## Learn More
+- Authentication is handled on the client side
+- User data is stored in `localStorage`
+- Auth state is shared using React Context
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ⏱️ Quiz Flow
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. User starts the quiz
+2. Questions are fetched and shuffled
+3. Timer starts automatically
+4. User selects an answer
+5. App proceeds to the next question automatically
+6. Quiz ends when:
+   - All questions are answered, or
+   - Time runs out
+7. User is redirected to the result page
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📊 Result Page
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The result page displays:
+
+- Final score percentage
+- Performance level:
+  - Excellent
+  - Good
+  - Fair
+  - Needs Improvement
+- Number of:
+  - Correct answers
+  - Incorrect answers
+  - Skipped questions
+- Action buttons:
+  - Restart Quiz
+  - Return to Home
+
+---
+
